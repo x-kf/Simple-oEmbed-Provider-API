@@ -77,6 +77,19 @@ function info_extractor($url,$type,$stream_context){
     }
 }
 
+function image_size_extractor($image_url, $stream_context){
+    $default = [0, 0];
+    $file = file_get_contents($image_url, false, $stream_context);
+    if($file === false){
+        return $default;
+    }
+    $size = getimagesizefromstring($file);
+    if($size === false){
+        return $default;
+    }
+    return [$size[0], $size[1]];
+}
+
 if(!isset($_GET['format'])){
     $format = OE_PROVIDER_DEFAULT_FORMAT;
 } else {
@@ -152,6 +165,14 @@ if(!isset($_GET['height']) && !isset($_GET['maxheight'])){
 }
 
 [$title, $ogp_image] = info_extractor($url, $type, $stream_context);
+
+if($type === 'photo'){
+    [$width, $height] = image_size_extractor($url, $stream_context);
+}
+
+if($type === 'link' && $ogp_image !== ''){
+    [$width, $height] = image_size_extractor($ogp_image, $stream_context);
+}
 
 $response = [
     'version' => OE_PROVIDER_VERSION,
