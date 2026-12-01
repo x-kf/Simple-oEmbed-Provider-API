@@ -55,9 +55,9 @@ function is_valid_scheme($url, $converted_schemes){
 function info_extractor($url,$type,$stream_context){
     if($type === 'link' || $type === 'rich'){
         $html = file_get_contents($url, false, $stream_context);
-    }
-    if($html === false){
-        return ['Untitled', ''];
+        if($html === false){
+            return ['Untitled', ''];
+        }
     }
     if($type === 'link'){
         if(preg_match('/<meta\s+property=["\']og:image["\']\s+content=["\'](.*?)["\']\s*\/?>/is', $html, $matches)){
